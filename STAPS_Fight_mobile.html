@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#08111f">
+<title>STAPS Fight Mobile</title>
+<style>
+:root{
+--bg-1:#08111f;
+--bg-2:#140e0d;
+--panel:#101927;
+--panel-2:#162233;
+--line:rgba(255,255,255,0.08);
+--text:#f8f1dd;
+--muted:#c5b995;
+--gold:#f3b44d;
+--gold-2:#ffe09c;
+--green:#2ec58e;
+--red:#ff7463;
+--blue:#61b8ff;
+--pink:#d46186;
+--shadow:0 18px 40px rgba(0,0,0,0.36);
+}
+
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+margin:0;
+min-height:100%;
+background:
+radial-gradient(circle at top left, rgba(243,180,77,0.16), transparent 30%),
+radial-gradient(circle at top right, rgba(97,184,255,0.14), transparent 30%),
+linear-gradient(160deg, var(--bg-1), var(--bg-2));
+color:var(--text);
+font-family:"Trebuchet MS","Arial Narrow",sans-serif;
+}
+
+body{
+padding:
+max(14px, env(safe-area-inset-top))
+max(14px, env(safe-area-inset-right))
+calc(18px + env(safe-area-inset-bottom))
+max(14px, env(safe-area-inset-left));
+}
+
+button{
+font:inherit;
+touch-action:manipulation;
+}
+
+.app{
+max-width:560px;
+margin:0 auto;
+display:flex;
+flex-direction:column;
+gap:14px;
+}
+
+.hidden{
+display:none !important;
+}
+
+.hero,
+.panel,
+.battle-card,
+.attack-panel,
+.log-panel{
+background:
+linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)),
+linear-gradient(180deg, rgba(19,29,44,0.96), rgba(10,17,29,0.98));
+border:1px solid var(--line);
+border-radius:22px;
+box-shadow:var(--shadow);
+}
+
+.hero{
+padding:18px;
+}
+
+.eyebrow{
+margin:0 0 6px;
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:0.16em;
+color:var(--gold-2);
+}
+
+.hero h1{
+margin:0;
+font-family:Georgia,"Times New Roman",serif;
+font-size:34px;
+}
+
+.hero p:last-child{
+margin:10px 0 0;
+color:var(--muted);
+line-height:1.45;
+}
+
+.panel{
+padding:16px;
+}
+
+.section-head{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:10px;
+margin-bottom:14px;
+}
+
+.section-head h2{
+margin:0;
+font-family:Georgia,"Times New Roman",serif;
+font-size:28px;
+}
+
+.section-head p:last-child{
+margin:6px 0 0;
+color:var(--muted);
+line-height:1.4;
+}
+
+.pill{
+padding:8px 11px;
+border-radius:999px;
+border:1px solid rgba(243,180,77,0.28);
+background:rgba(243,180,77,0.12);
+color:var(--gold-2);
+font-size:12px;
+font-weight:bold;
+white-space:nowrap;
+}
+
+.character-list{
+display:grid;
+gap:12px;
+}
+
+.character-card{
+padding:16px;
+border-radius:18px;
+border:1px solid rgba(255,255,255,0.08);
+background:
+linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)),
+linear-gradient(160deg, rgba(12,18,30,0.94), rgba(18,27,42,0.96));
+}
+
+.common-card{
+box-shadow:inset 0 0 0 1px rgba(189,195,199,0.1);
+}
+
+.rare-card{
+box-shadow:inset 0 0 0 1px rgba(97,184,255,0.12);
+}
+
+.legend-card{
+box-shadow:inset 0 0 0 1px rgba(243,180,77,0.15);
+}
+
+.row{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:10px;
+}
+
+.role{
+margin:0 0 4px;
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:0.14em;
+color:var(--muted);
+}
+
+.name{
+margin:0;
+font-size:28px;
+font-family:Georgia,"Times New Roman",serif;
+}
+
+.badge{
+padding:7px 10px;
+border-radius:999px;
+font-size:11px;
+font-weight:bold;
+text-transform:uppercase;
+letter-spacing:0.08em;
+}
+
+.badge-common{
+background:rgba(189,195,199,0.14);
+border:1px solid rgba(189,195,199,0.22);
+color:#dce2ea;
+}
+
+.badge-rare{
+background:rgba(97,184,255,0.14);
+border:1px solid rgba(97,184,255,0.24);
+color:#a6ddff;
+}
+
+.badge-legend{
+background:rgba(243,180,77,0.15);
+border:1px solid rgba(243,180,77,0.28);
+color:#ffe09c;
+}
+
+.desc{
+margin:10px 0 12px;
+color:var(--muted);
+line-height:1.42;
+}
+
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-bottom:12px;
+}
+
+.stat-chip{
+padding:10px 8px;
+border-radius:14px;
+text-align:center;
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.06);
+}
+
+.stat-chip span{
+display:block;
+font-size:10px;
+letter-spacing:0.12em;
+text-transform:uppercase;
+color:var(--muted);
+margin-bottom:4px;
+}
+
+.stat-chip strong{
+font-size:20px;
+}
+
+.moves{
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+margin-bottom:12px;
+}
+
+.move{
+padding:7px 10px;
+border-radius:999px;
+font-size:11px;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.select-btn,
+.restart-btn{
+width:100%;
+min-height:54px;
+padding:12px 14px;
+border:none;
+border-radius:16px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.select-common{
+background:linear-gradient(135deg, #5a6473, #8f9bac);
+color:white;
+}
+
+.select-rare{
+background:linear-gradient(135deg, #1e639d, #4cb3ff);
+color:white;
+}
+
+.select-legend{
+background:linear-gradient(135deg, #9d6314, #f3b44d);
+color:#241705;
+}
+
+.battle-screen{
+display:flex;
+flex-direction:column;
+gap:14px;
+}
+
+.cards-grid{
+display:grid;
+gap:14px;
+}
+
+.bottom-grid{
+display:grid;
+gap:14px;
+}
+
+.top-bar{
+display:flex;
+justify-content:space-between;
+align-items:stretch;
+gap:10px;
+}
+
+.top-chip{
+flex:1;
+padding:12px;
+border-radius:18px;
+background:
+linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)),
+linear-gradient(180deg, rgba(18,28,43,0.96), rgba(10,17,29,0.98));
+border:1px solid var(--line);
+text-align:center;
+}
+
+.top-chip span{
+display:block;
+font-size:10px;
+text-transform:uppercase;
+letter-spacing:0.14em;
+color:var(--muted);
+margin-bottom:4px;
+}
+
+.top-chip strong{
+font-size:24px;
+}
+
+.battle-card{
+padding:16px;
+}
+
+.battle-card.boss{
+border-color:rgba(255,116,99,0.32);
+box-shadow:0 18px 40px rgba(120,38,38,0.34);
+}
+
+.battle-row{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:10px;
+margin-bottom:10px;
+}
+
+.battle-name{
+margin:0;
+font-size:27px;
+font-family:Georgia,"Times New Roman",serif;
+}
+
+.battle-style{
+margin:0 0 12px;
+color:var(--muted);
+line-height:1.42;
+}
+
+.tag-row{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-bottom:12px;
+}
+
+.tag{
+padding:7px 10px;
+border-radius:999px;
+font-size:11px;
+font-weight:bold;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.tag-blue{
+background:rgba(97,184,255,0.13);
+border-color:rgba(97,184,255,0.22);
+color:#bde5ff;
+}
+
+.tag-red{
+background:rgba(255,116,99,0.13);
+border-color:rgba(255,116,99,0.22);
+color:#ffd2c8;
+}
+
+.bar-wrap{
+margin-bottom:12px;
+}
+
+.bar-head{
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-weight:bold;
+margin-bottom:6px;
+}
+
+.bar-head span:first-child{
+color:var(--muted);
+}
+
+.bar,
+.xpbar{
+height:22px;
+width:100%;
+border-radius:999px;
+overflow:hidden;
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.06);
+}
+
+.xpbar{
+height:14px;
+}
+
+.fill,
+.xpfill{
+height:100%;
+width:0;
+border-radius:999px;
+transition:width 0.35s ease;
+}
+
+.fill{
+background:linear-gradient(90deg, #1fa970, #46dc97);
+box-shadow:0 0 18px rgba(70,220,151,0.28);
+}
+
+.enemy-fill{
+background:linear-gradient(90deg, #b74040, #ff7d67);
+box-shadow:0 0 18px rgba(255,125,103,0.24);
+}
+
+.xpfill{
+background:linear-gradient(90deg, #c28221, #ffe08c);
+}
+
+.mini-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:8px;
+}
+
+.mini-box{
+padding:11px;
+border-radius:14px;
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.06);
+}
+
+.mini-box span{
+display:block;
+font-size:10px;
+text-transform:uppercase;
+letter-spacing:0.12em;
+color:var(--muted);
+margin-bottom:4px;
+}
+
+.mini-box strong{
+font-size:21px;
+}
+
+.attack-panel,
+.log-panel{
+padding:16px;
+}
+
+.attack-panel{
+position:sticky;
+bottom:max(10px, env(safe-area-inset-bottom));
+z-index:4;
+}
+
+.attack-panel h3,
+.log-panel h3{
+margin:0;
+font-family:Georgia,"Times New Roman",serif;
+font-size:24px;
+}
+
+.attack-panel p:last-child,
+.log-panel p:last-child{
+margin:6px 0 0;
+color:var(--muted);
+line-height:1.4;
+}
+
+.attack-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin-top:14px;
+}
+
+.attack-btn{
+min-height:86px;
+padding:14px 12px;
+border:none;
+border-radius:18px;
+text-align:left;
+color:white;
+font-weight:bold;
+cursor:pointer;
+display:flex;
+flex-direction:column;
+justify-content:center;
+gap:5px;
+}
+
+.attack-btn span{
+font-size:17px;
+line-height:1.1;
+}
+
+.attack-btn small{
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:0.05em;
+opacity:0.92;
+}
+
+.atk-damage{
+background:linear-gradient(135deg, #9e471c, #e67e22);
+}
+
+.atk-heal,
+.atk-healDefenseBoost{
+background:linear-gradient(135deg, #1e6e49, #2ec58e);
+}
+
+.atk-boost,
+.atk-doubleBoost,
+.atk-styleBoost,
+.atk-maxHealBoost,
+.atk-defenseBoost{
+background:linear-gradient(135deg, #285387, #61b8ff);
+}
+
+.atk-sacrificeBoost,
+.atk-defenseSacrifice,
+.atk-folie{
+background:linear-gradient(135deg, #712338, #d46186);
+}
+
+.attack-btn:disabled,
+.restart-btn:disabled{
+opacity:0.56;
+cursor:not-allowed;
+}
+
+#log{
+margin-top:14px;
+min-height:180px;
+max-height:260px;
+overflow-y:auto;
+padding:12px;
+border-radius:16px;
+background:#060b13;
+border:1px solid rgba(255,255,255,0.06);
+font-family:Consolas,"Courier New",monospace;
+line-height:1.5;
+color:#efe5c8;
+}
+
+.restart-btn{
+background:linear-gradient(135deg, #73323c, #c35a68);
+color:white;
+margin-top:12px;
+}
+
+.hit{
+animation:hit 0.2s;
+}
+
+@keyframes hit{
+0%{transform:scale(1);}
+50%{transform:scale(1.04);}
+100%{transform:scale(1);}
+}
+
+@media (max-width:380px){
+.attack-grid,
+.mini-grid,
+.stats-grid{
+grid-template-columns:1fr;
+}
+
+.top-bar{
+flex-direction:column;
+}
+}
+
+@media (orientation:landscape) and (max-width:950px){
+body{
+padding:
+max(10px, env(safe-area-inset-top))
+max(10px, env(safe-area-inset-right))
+calc(12px + env(safe-area-inset-bottom))
+max(10px, env(safe-area-inset-left));
+}
+
+.app{
+max-width:960px;
+gap:10px;
+}
+
+.hero{
+padding:14px 16px;
+}
+
+.hero h1{
+font-size:28px;
+}
+
+.hero p:last-child{
+font-size:14px;
+}
+
+.panel,
+.battle-card,
+.attack-panel,
+.log-panel{
+border-radius:18px;
+}
+
+.battle-screen{
+gap:10px;
+}
+
+.top-bar{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+.character-list{
+grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.cards-grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+align-items:start;
+}
+
+.bottom-grid{
+grid-template-columns:minmax(0,1.15fr) minmax(0,0.85fr);
+align-items:start;
+}
+
+.attack-panel{
+position:static;
+}
+
+.attack-grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+#log{
+min-height:160px;
+max-height:320px;
+}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+<p class="eyebrow">STAPS Fight</p>
+<h1>Version mobile</h1>
+<p>Version specialement pensee pour le navigateur sur telephone, avec gros boutons tactiles, lecture plus simple et progression complete du jeu.</p>
+</header>
+
+<section id="menu" class="panel">
+<div class="section-head">
+<div>
+<p class="eyebrow">Selection</p>
+<h2>Choisis ton perso</h2>
+<p>Meme jeu, meme progression, mais avec une interface mobile-first.</p>
+</div>
+<div id="characterCount" class="pill">0 persos</div>
+</div>
+<div id="characterList" class="character-list"></div>
+</section>
+
+<section id="game" class="battle-screen hidden">
+<div class="top-bar">
+<div class="top-chip">
+<span>Combat</span>
+<strong id="fightCounter">1</strong>
+</div>
+<div class="top-chip">
+<span>Boss battus</span>
+<strong id="bossCounter">0</strong>
+</div>
+<div class="top-chip">
+<span>Niveau</span>
+<strong id="playerLevelTop">1</strong>
+</div>
+</div>
+
+<div class="cards-grid">
+<article id="playerCard" class="battle-card">
+<div class="battle-row">
+<div>
+<p class="role">Joueur</p>
+<h2 id="playerName" class="battle-name"></h2>
+</div>
+<div id="playerRarity" class="badge badge-common">Commun</div>
+</div>
+<p id="playerStyle" class="battle-style"></p>
+<div class="tag-row">
+<span id="playerZone" class="tag">Zone</span>
+<span id="playerLevelTag" class="tag tag-blue">Niveau 1</span>
+</div>
+<div class="bar-wrap">
+<div class="bar-head"><span>PV</span><span id="playerHpText"></span></div>
+<div class="bar"><div id="playerHpBar" class="fill"></div></div>
+</div>
+<div class="bar-wrap">
+<div class="bar-head"><span>XP</span><span id="playerXpText"></span></div>
+<div class="xpbar"><div id="playerXpBar" class="xpfill"></div></div>
+</div>
+<div class="mini-grid">
+<div class="mini-box"><span>Attaque</span><strong id="playerAtk"></strong></div>
+<div class="mini-box"><span>Defense</span><strong id="playerDef"></strong></div>
+</div>
+</article>
+
+<article id="enemyCard" class="battle-card">
+<div class="battle-row">
+<div>
+<p class="role">Adversaire</p>
+<h2 id="enemyName" class="battle-name"></h2>
+</div>
+<div id="enemyTag" class="badge badge-rare">Commun</div>
+</div>
+<p id="enemyStyle" class="battle-style"></p>
+<div class="tag-row">
+<span id="enemyTypeTag" class="tag tag-red">Escarmouche</span>
+<span id="enemyGrowthTag" class="tag">Palier 0</span>
+</div>
+<div class="bar-wrap">
+<div class="bar-head"><span>PV</span><span id="enemyHpText"></span></div>
+<div class="bar"><div id="enemyHpBar" class="fill enemy-fill"></div></div>
+</div>
+<div class="mini-grid">
+<div class="mini-box"><span>Attaque</span><strong id="enemyAtk"></strong></div>
+<div class="mini-box"><span>Defense</span><strong id="enemyDef"></strong></div>
+</div>
+</article>
+</div>
+
+<div class="bottom-grid">
+<article class="attack-panel">
+<p class="eyebrow">Actions</p>
+<h3>Techniques</h3>
+<p>Choisis une action avec le pouce, le jeu gere ensuite le tour ennemi.</p>
+<div id="attacks" class="attack-grid"></div>
+<button class="restart-btn" onclick="location.reload()">Recommencer</button>
+</article>
+
+<article class="log-panel">
+<p class="eyebrow">Journal</p>
+<h3>Combat</h3>
+<p>Tout ce qui se passe pendant l'affrontement.</p>
+<div id="log"></div>
+</article>
+</div>
+</section>
+</div>
+
+<script>
+const rarityLabels={
+common:"Commun",
+rare:"Rare",
+legend:"Legendaire"
+};
+
+const characters={
+Ronny:{
+label:"Ronny",
+zone:"Corps a corps",
+style:"Petit gabarit rapide, parfait pour mettre la pression et jouer sur le risque.",
+pv:108,
+atk:20,
+def:9,
+rare:"common",
+attacks:[
+{name:"Placage",type:"damage",power:1.15},
+{name:"Faim",type:"heal",heal:22},
+{name:"Commotion",type:"sacrificeBoost",selfDamage:14,atkBoost:6},
+{name:"Attaque muscle",type:"damage",power:1.55}
+]
+},
+Yann:{
+label:"Yann",
+zone:"Corps a corps judoka",
+style:"Plus solide en defense, il peut transformer ses blessures en avantage tactique.",
+pv:132,
+atk:18,
+def:16,
+rare:"rare",
+attacks:[
+{name:"Ippon",type:"damage",power:1.2},
+{name:"Chinois style",type:"styleBoost",atkBoost:5,hpBoost:18,defDown:3},
+{name:"Blessure",type:"defenseSacrifice",selfDamage:12,defBoost:6},
+{name:"Run boom",type:"damage",power:1.65}
+]
+},
+Pierre:{
+label:"Pierre",
+zone:"Distance et pres",
+style:"Polyvalent, il enchaine les frappes directes et la pression du drone.",
+pv:118,
+atk:21,
+def:11,
+rare:"rare",
+attacks:[
+{name:"Flash",type:"damage",power:1.25},
+{name:"Drone d'attaque",type:"damage",power:1.4,bonusDamage:8},
+{name:"Chill",type:"heal",heal:24},
+{name:"Attaque muscle",type:"damage",power:1.7}
+]
+},
+Gaetan:{
+label:"Gaetan",
+zone:"Corps a corps",
+style:"Offensif et dangereux, mais un peu moins dominant qu'avant. Il reste explosif s'il prend le bon rythme.",
+pv:120,
+atk:21,
+def:12,
+rare:"legend",
+attacks:[
+{name:"Blackjack",type:"damage",power:1.2},
+{name:"Salazien",type:"boost",atkBoost:4},
+{name:"Folie",type:"folie",selfDamage:24,atkBoost:6,defBoost:4},
+{name:"GTE",type:"damage",power:1.7}
+]
+},
+Mael:{
+label:"Mael",
+zone:"Corps a corps",
+style:"Tres stable, il augmente sa resistance et peut tenir les longs combats.",
+pv:138,
+atk:18,
+def:15,
+rare:"rare",
+attacks:[
+{name:"Tacle",type:"damage",power:1.15},
+{name:"Ventardisme",type:"maxHealBoost",heal:16,maxHpBoost:14},
+{name:"Polyvalence",type:"doubleBoost",atkBoost:3,defBoost:3},
+{name:"Attaque muscle",type:"damage",power:1.6}
+]
+},
+Matteo:{
+label:"Matteo",
+zone:"Corps a corps rapide",
+style:"Le plus vif du groupe. Il frappe vite, soigne juste ce qu'il faut et snowball tres bien.",
+pv:104,
+atk:24,
+def:10,
+rare:"legend",
+attacks:[
+{name:"Sprint",type:"damage",power:1.25,critChance:0.35},
+{name:"Diction",type:"heal",heal:20},
+{name:"Sleep",type:"doubleBoost",atkBoost:4,defBoost:4},
+{name:"Attaque rararpipidee",type:"damage",power:1.9}
+]
+},
+Marvin:{
+label:"Marvin",
+zone:"Corps a corps boxeur",
+style:"Boxeur puissant qui aime punir fort, mais doit bien gerer ses sacrifices pour tenir.",
+pv:128,
+atk:22,
+def:11,
+rare:"rare",
+attacks:[
+{name:"Crochet",type:"damage",power:1.25},
+{name:"Roulette",type:"defenseSacrifice",selfDamage:22,defBoost:8},
+{name:"Reflexion",type:"heal",heal:24},
+{name:"Attaque gros muscle",type:"damage",power:1.75}
+]
+},
+Nathan:{
+label:"Nathan",
+zone:"Corps a corps soumission",
+style:"Combattant de controle qui renforce sa tenue du duel avant de verrouiller la fin du combat.",
+pv:134,
+atk:19,
+def:14,
+rare:"rare",
+attacks:[
+{name:"Etranglement",type:"damage",power:1.2},
+{name:"Bench",type:"boost",atkBoost:5},
+{name:"Faim",type:"healDefenseBoost",heal:18,defBoost:4},
+{name:"Raiphlexion",type:"damage",power:1.7}
+]
+},
+Miary:{
+label:"Miary",
+zone:"Corps a corps footballeur",
+style:"Rapide et energique, il melange impact, cardio et montee en puissance progressive.",
+pv:121,
+atk:20,
+def:12,
+rare:"rare",
+attacks:[
+{name:"Tacle",type:"damage",power:1.18},
+{name:"Malagache style",type:"styleBoost",atkBoost:5,hpBoost:18,defDown:3},
+{name:"Cardio",type:"defenseBoost",defBoost:5},
+{name:"Time splash",type:"damage",power:1.75}
+]
+}
+};
+
+const commonEnemies=[
+{name:"Phanuel",style:"Adversaire nerveux qui mise sur le rythme.",pv:95,atk:14,def:7,type:"common"},
+{name:"Turpin",style:"Combattant regulier qui encaisse bien les premiers coups.",pv:108,atk:15,def:8,type:"common"},
+{name:"Savin",style:"Profil agressif, peu de finesse mais un bon impact.",pv:112,atk:16,def:9,type:"common"},
+{name:"Kelly",style:"Ennemi mobile qui gagne en pression si tu tardes.",pv:118,atk:17,def:10,type:"common"},
+{name:"Cordier",style:"Solide, propre, et plus resistant que la moyenne.",pv:124,atk:18,def:10,type:"common"},
+{name:"Begue",style:"Un commun tres dangereux, presque un mini-boss.",pv:130,atk:19,def:11,type:"common"}
+];
+
+const bosses=[
+{name:"Camille",style:"Boss rapide et brutal, premiere vraie marche de difficulte.",pv:185,atk:26,def:14,type:"boss"},
+{name:"Ismerie",style:"Boss equilibre qui force a gerer ton soin et tes boosts.",pv:200,atk:28,def:15,type:"boss"},
+{name:"Janice",style:"Boss tenace, plus resistant et plus punitif sur chaque erreur.",pv:220,atk:30,def:16,type:"boss"},
+{name:"Ornella",style:"Boss de domination, grosse defense et attaques lourdes.",pv:235,atk:32,def:18,type:"boss"},
+{name:"Marjorie",style:"Boss final tres puissant, violent et difficile a controler.",pv:255,atk:35,def:20,type:"boss"}
+];
+
+const evolvingEnemies=[
+{name:"Marjorie",style:"Adversaire de palier qui frappe deja bien plus fort que les ennemis de base.",pv:146,atk:21,def:12,type:"common"},
+{name:"Sy",style:"Profil agressif qui gagne en impact a mesure que la campagne avance.",pv:152,atk:22,def:12,type:"common"},
+{name:"Baptiste",style:"Combattant tres physique, dangereux sur les longs echanges.",pv:158,atk:23,def:13,type:"common"},
+{name:"Jordan",style:"Adversaire solide qui commence a vraiment punir les erreurs.",pv:164,atk:24,def:14,type:"common"},
+{name:"Dejan",style:"Ennemi de haut palier, endurant et capable de casser le rythme.",pv:170,atk:25,def:15,type:"common"},
+{name:"Etheve",style:"Adversaire d'elite, presque au niveau d'un boss secondaire.",pv:176,atk:26,def:16,type:"common"}
+];
+
+let player;
+let enemy;
+let fightCount=0;
+let waitingEnemyTurn=false;
+let bossKillCount=0;
+
+function getUnlockedEnemyPool(){
+return commonEnemies.concat(evolvingEnemies.slice(0,Math.min(bossKillCount,evolvingEnemies.length)));
+}
+
+function getEnemyGrowth(template){
+const tier=bossKillCount;
+const pvBonus=template.type==="boss" ? tier*26 : tier*18;
+const atkBonus=template.type==="boss" ? tier*3 : tier*2;
+const defBonus=template.type==="boss" ? Math.ceil(tier*1.5) : tier;
+return{
+pv:pvBonus,
+atk:atkBonus,
+def:defBonus,
+label:tier>0 ? "Palier "+tier : "Palier 0"
+};
+}
+
+function renderSelection(){
+const list=document.getElementById("characterList");
+list.innerHTML="";
+document.getElementById("characterCount").innerText=Object.keys(characters).length+" persos";
+
+Object.entries(characters).forEach(([key,character])=>{
+const card=document.createElement("article");
+card.className="character-card "+character.rare+"-card";
+card.innerHTML=`
+<div class="row">
+<div>
+<p class="role">${character.zone}</p>
+<h3 class="name">${character.label}</h3>
+</div>
+<div class="badge badge-${character.rare}">${rarityLabels[character.rare]}</div>
+</div>
+<p class="desc">${character.style}</p>
+<div class="stats-grid">
+<div class="stat-chip"><span>PV</span><strong>${character.pv}</strong></div>
+<div class="stat-chip"><span>ATK</span><strong>${character.atk}</strong></div>
+<div class="stat-chip"><span>DEF</span><strong>${character.def}</strong></div>
+</div>
+<div class="moves">${character.attacks.map((attack)=>`<span class="move">${attack.name}</span>`).join("")}</div>
+<button class="select-btn select-${character.rare}" data-character="${key}">Choisir ${character.label}</button>
+`;
+list.appendChild(card);
+});
+
+document.querySelectorAll("[data-character]").forEach((button)=>{
+button.addEventListener("click",()=>{
+start(button.dataset.character);
+});
+});
+}
+
+function start(name){
+const c=characters[name];
+player={
+key:name,
+name:c.label,
+zone:c.zone,
+style:c.style,
+pv:c.pv,
+maxpv:c.pv,
+atk:c.atk,
+def:c.def,
+rare:c.rare,
+lvl:1,
+xp:0,
+xpmax:100,
+attacks:c.attacks.map((attack)=>({...attack}))
+};
+
+fightCount=0;
+waitingEnemyTurn=false;
+bossKillCount=0;
+
+document.getElementById("menu").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+
+document.getElementById("playerName").innerText=player.name;
+document.getElementById("playerStyle").innerText=player.style;
+document.getElementById("playerZone").innerText=player.zone;
+
+const rarityTag=document.getElementById("playerRarity");
+rarityTag.innerText=rarityLabels[player.rare];
+rarityTag.className="badge badge-"+player.rare;
+
+createAttacks();
+resetLog();
+spawnEnemy();
+updateUI();
+setAttackButtonsDisabled(false);
+log(player.name+" entre dans l'arene.");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function spawnEnemy(){
+fightCount++;
+const pool=fightCount % 4 === 0 ? bosses : getUnlockedEnemyPool();
+const selected=pool[Math.floor(Math.random()*pool.length)];
+const growth=getEnemyGrowth(selected);
+
+enemy={
+...selected,
+pv:selected.pv+growth.pv,
+maxpv:selected.pv+growth.pv,
+atk:selected.atk+growth.atk,
+def:selected.def+growth.def,
+growthLabel:growth.label
+};
+
+document.getElementById("enemyName").innerText=enemy.name;
+document.getElementById("enemyStyle").innerText=enemy.style;
+document.getElementById("enemyTypeTag").innerText=enemy.type==="boss" ? "Boss de l'arene" : "Escarmouche";
+document.getElementById("enemyGrowthTag").innerText=enemy.growthLabel;
+document.getElementById("fightCounter").innerText=fightCount;
+
+const enemyTag=document.getElementById("enemyTag");
+const enemyCard=document.getElementById("enemyCard");
+enemyTag.innerText=enemy.type==="boss" ? "Boss" : "Commun";
+enemyTag.className=enemy.type==="boss" ? "badge badge-legend" : "badge badge-rare";
+enemyCard.classList.toggle("boss", enemy.type==="boss");
+
+if(enemy.type==="boss"){
+log("Un boss apparait : "+enemy.name+" !");
+}
+}
+
+function createAttacks(){
+const zone=document.getElementById("attacks");
+zone.innerHTML="";
+
+player.attacks.forEach((attack)=>{
+const button=document.createElement("button");
+button.className="attack-btn atk-"+attack.type;
+button.innerHTML=`<span>${attack.name}</span><small>${getAttackLabel(attack)}</small>`;
+button.addEventListener("click",()=>useAttack(attack));
+zone.appendChild(button);
+});
+}
+
+function getAttackLabel(attack){
+switch(attack.type){
+case "damage":
+return "Attaque physique";
+case "heal":
+return "Soin";
+case "boost":
+return "Boost attaque";
+case "doubleBoost":
+return "Boost ATK + DEF";
+case "defenseBoost":
+return "Boost defense";
+case "sacrificeBoost":
+return "Sacrifice / ATK";
+case "defenseSacrifice":
+return "Sacrifice / DEF";
+case "healDefenseBoost":
+return "Soin + DEF";
+case "styleBoost":
+return "Vie + ATK / DEF -";
+case "folie":
+return "Tres gros boost";
+case "maxHealBoost":
+return "Vie max + soin";
+default:
+return "Technique";
+}
+}
+
+function useAttack(attack){
+if(waitingEnemyTurn || player.pv<=0 || enemy.pv<=0){
+return;
+}
+
+const enemyDefeated=resolveAttack(attack);
+updateUI();
+
+if(player.pv<=0){
+setAttackButtonsDisabled(true);
+checkPlayerDefeat();
+return;
+}
+
+if(enemyDefeated){
+check();
+return;
+}
+
+waitingEnemyTurn=true;
+setAttackButtonsDisabled(true);
+enemyTurn();
+}
+
+function resolveAttack(attack){
+switch(attack.type){
+case "damage":
+dealDamage(attack);
+break;
+case "heal":
+healPlayer(attack.heal);
+log(player.name+" utilise "+attack.name+" et recupere "+attack.heal+" PV.");
+break;
+case "boost":
+player.atk+=attack.atkBoost;
+log(attack.name+" augmente l'attaque de "+player.name+" de "+attack.atkBoost+".");
+break;
+case "doubleBoost":
+player.atk+=attack.atkBoost;
+player.def+=attack.defBoost;
+log(attack.name+" augmente l'attaque et la defense.");
+break;
+case "defenseBoost":
+player.def+=attack.defBoost;
+log(attack.name+" augmente la defense de "+player.name+" de "+attack.defBoost+".");
+break;
+case "sacrificeBoost":
+losePlayerHp(attack.selfDamage);
+player.atk+=attack.atkBoost;
+log(attack.name+" coute "+attack.selfDamage+" PV mais augmente l'attaque de "+attack.atkBoost+".");
+break;
+case "defenseSacrifice":
+losePlayerHp(attack.selfDamage);
+player.def+=attack.defBoost;
+log(attack.name+" coute "+attack.selfDamage+" PV mais augmente la defense de "+attack.defBoost+".");
+break;
+case "styleBoost":
+player.atk+=attack.atkBoost;
+player.maxpv+=attack.hpBoost;
+player.pv=Math.min(player.maxpv,player.pv+attack.hpBoost);
+player.def=Math.max(1,player.def-attack.defDown);
+animate("playerHpBar");
+log(attack.name+" augmente l'attaque et la vie, mais baisse la defense.");
+break;
+case "healDefenseBoost":
+player.pv=Math.min(player.maxpv,player.pv+attack.heal);
+player.def+=attack.defBoost;
+animate("playerHpBar");
+log(attack.name+" soigne "+player.name+" et augmente sa defense.");
+break;
+case "folie":
+losePlayerHp(attack.selfDamage);
+player.atk+=attack.atkBoost;
+player.def+=attack.defBoost;
+log(attack.name+" sacrifie des PV pour un enorme boost.");
+break;
+case "maxHealBoost":
+player.maxpv+=attack.maxHpBoost;
+player.pv=Math.min(player.maxpv,player.pv+attack.heal);
+animate("playerHpBar");
+log(attack.name+" augmente la vie max et soigne "+player.name+".");
+break;
+default:
+break;
+}
+return enemy.pv<=0;
+}
+
+function dealDamage(attack){
+const critChance=attack.critChance || 0.2;
+const crit=Math.random()<critChance;
+const rawDamage=(player.atk*attack.power)+(attack.bonusDamage || 0);
+const damage=Math.max(5,Math.floor(rawDamage*(crit?2:1)-enemy.def/2));
+
+enemy.pv=Math.max(0,enemy.pv-damage);
+animate("enemyHpBar");
+
+if(crit){
+log("Critique sur "+attack.name+" !");
+}
+
+log(player.name+" utilise "+attack.name+" et inflige "+damage+" degats.");
+}
+
+function healPlayer(amount){
+player.pv=Math.min(player.maxpv,player.pv+amount);
+animate("playerHpBar");
+}
+
+function losePlayerHp(amount){
+player.pv=Math.max(0,player.pv-amount);
+animate("playerHpBar");
+}
+
+function enemyTurn(){
+setTimeout(()=>{
+if(enemy.pv<=0){
+waitingEnemyTurn=false;
+setAttackButtonsDisabled(false);
+return;
+}
+
+const skillBonus=enemy.type==="boss" ? 16 : 8;
+const useSkill=Math.random()<(enemy.type==="boss" ? 0.45 : 0.25);
+let damage=Math.max(6,Math.floor(enemy.atk-player.def/2));
+
+if(useSkill){
+damage+=skillBonus;
+log(enemy.name+" utilise une technique puissante !");
+}
+
+player.pv=Math.max(0,player.pv-damage);
+animate("playerHpBar");
+log(enemy.name+" inflige "+damage+" degats.");
+
+waitingEnemyTurn=false;
+updateUI();
+
+if(player.pv<=0){
+setAttackButtonsDisabled(true);
+checkPlayerDefeat();
+return;
+}
+
+setAttackButtonsDisabled(false);
+check();
+},520);
+}
+
+function gainXP(amount){
+player.xp+=amount;
+
+if(player.xp>=player.xpmax){
+player.xp-=player.xpmax;
+player.lvl++;
+player.atk+=2;
+player.def+=2;
+const hpGain=10+(player.lvl*2);
+player.maxpv+=hpGain;
+player.pv=Math.min(player.pv,player.maxpv);
+player.xpmax+=20;
+log("Niveau "+player.lvl+" atteint ! PV max +"+hpGain+".");
+}
+}
+
+function updateUI(){
+document.getElementById("playerHpText").innerText=player.pv+" / "+player.maxpv;
+document.getElementById("playerXpText").innerText=player.xp+" / "+player.xpmax;
+document.getElementById("playerAtk").innerText=player.atk;
+document.getElementById("playerDef").innerText=player.def;
+document.getElementById("playerLevelTag").innerText="Niveau "+player.lvl;
+document.getElementById("playerLevelTop").innerText=player.lvl;
+document.getElementById("bossCounter").innerText=bossKillCount;
+
+document.getElementById("enemyHpText").innerText=enemy.pv+" / "+enemy.maxpv;
+document.getElementById("enemyAtk").innerText=enemy.atk;
+document.getElementById("enemyDef").innerText=enemy.def;
+
+document.getElementById("playerHpBar").style.width=Math.max(0,(player.pv/player.maxpv)*100)+"%";
+document.getElementById("playerXpBar").style.width=Math.max(0,(player.xp/player.xpmax)*100)+"%";
+document.getElementById("enemyHpBar").style.width=Math.max(0,(enemy.pv/enemy.maxpv)*100)+"%";
+}
+
+function setAttackButtonsDisabled(disabled){
+document.querySelectorAll("#attacks button").forEach((button)=>{
+button.disabled=disabled;
+});
+}
+
+function animate(id){
+const element=document.getElementById(id);
+element.classList.add("hit");
+setTimeout(()=>element.classList.remove("hit"),200);
+}
+
+function check(){
+if(enemy.pv<=0){
+const xpGain=enemy.type==="boss" ? 90 : 35;
+log(enemy.name+" est vaincu !");
+gainXP(xpGain);
+
+if(enemy.type==="boss"){
+bossKillCount++;
+if(bossKillCount<=evolvingEnemies.length){
+log("Nouvel adversaire debloque : "+evolvingEnemies[bossKillCount-1].name+".");
+}
+if(bossKillCount % 2 === 0){
+player.pv=player.maxpv;
+animate("playerHpBar");
+log("Deux boss vaincus : soin automatique complet !");
+}
+}
+
+updateUI();
+waitingEnemyTurn=true;
+setAttackButtonsDisabled(true);
+
+setTimeout(()=>{
+spawnEnemy();
+updateUI();
+waitingEnemyTurn=false;
+setAttackButtonsDisabled(false);
+log("Nouveau combat !");
+window.scrollTo({top:0,behavior:"smooth"});
+},850);
+}
+}
+
+function checkPlayerDefeat(){
+if(player.pv<=0){
+alert("Defaite...");
+location.reload();
+}
+}
+
+function resetLog(){
+document.getElementById("log").innerHTML="";
+}
+
+function log(text){
+const zone=document.getElementById("log");
+zone.innerHTML+=zone.innerHTML ? "<br>"+text : text;
+zone.scrollTop=zone.scrollHeight;
+}
+
+renderSelection();
+</script>
+</body>
+</html>
